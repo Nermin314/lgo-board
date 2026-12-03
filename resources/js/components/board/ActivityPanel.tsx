@@ -25,14 +25,14 @@ export default function ActivityPanel({ entries }: { entries: Entry[] }) {
             ) : (
                 <ol className="grid gap-3 px-4 pb-4">
                     {entries.map((e) => (
-                        <li key={e.id} className="flex gap-2.5 text-sm">
+                        <li key={e.id} className="flex min-w-0 gap-2.5 text-sm">
                             <span
                                 className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white"
                                 style={{ background: colorOf(e.who_id) }}
                             >
                                 {e.who.slice(0, 1).toUpperCase()}
                             </span>
-                            <p className="min-w-0 flex-1 leading-snug text-zinc-600 dark:text-zinc-400">
+                            <p className="min-w-0 flex-1 leading-snug break-words text-zinc-600 dark:text-zinc-400">
                                 <span className="font-medium text-zinc-900 dark:text-zinc-100">{e.who}</span>{' '}
                                 {e.summary}
                             </p>
