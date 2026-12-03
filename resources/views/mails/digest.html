@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Your boards on {{.Day}}</h1>
+<p>Hi {{.Name}}, here's what other people changed.</p>
+{{range .Boards}}
+<h2>{{.Name}}</h2>
+<ul>
+{{range .Lines}}<li>{{.}}</li>{{end}}
+{{if .More}}<li>and {{.More}} more</li>{{end}}
+</ul>
+<p><a href="{{route "boards.show" "board" .ID}}">Open {{.Name}}</a></p>
+{{end}}
+{{end}}

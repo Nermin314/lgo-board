@@ -39,3 +39,26 @@ func (m MemberJoined) Build() mail.Message {
 		Data:    m,
 	}
 }
+
+// Digest sums up yesterday's changes on a user's boards.
+type Digest struct {
+	Name   string
+	Day    string
+	Boards []DigestBoard
+}
+
+type DigestBoard struct {
+	ID    int64
+	Name  string
+	Lines []string
+	More  int
+}
+
+func (m Digest) Build() mail.Message {
+	subject := fmt.Sprintf("What changed on “%s”", m.Boards[0].Name)
+	if len(m.Boards) > 1 {
+		subject = fmt.Sprintf("What changed on %d of your boards", len(m.Boards))
+	}
+
+	return mail.Message{Subject: subject, View: "mails.digest", Data: m}
+}
