@@ -19,6 +19,8 @@ server, a queue worker and the scheduler, with the frontend built in.
 | Coloured card labels, rolled out to one board in four, switchable per board | Feature flags |
 | A JSON API with reference docs at `/docs`, generated from the code | [lgo-openapi](https://github.com/Nermin314/lgo-openapi) |
 
+<img src=".github/images/invite.png" width="560" alt="The page an invite email links to: Join “Launch plan”, with an Accept button">
+
 Changes save first and show up for everyone else straight away. A card edited
 from a stale copy is refused instead of overwriting someone else's change.
 A live update never moves a card out from under someone who's dragging it.
