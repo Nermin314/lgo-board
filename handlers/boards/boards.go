@@ -1,6 +1,7 @@
 package boards
 
 import (
+	"context"
 	"time"
 
 	"go.laravel.com/db"
@@ -10,6 +11,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/activity"
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 )
@@ -61,19 +64,37 @@ func Store(r *web.Request) *web.Response {
 	return web.RedirectRoute("boards.show", "board", &board)
 }
 
-// Show renders the board with its columns and cards in order.
+// Show renders the board. Its columns and activity are live props: when
+// anyone else changes the board, BoardChanged makes every open tab reload
+// just those props.
 func Show(r *web.Request) *web.Response {
 	board, member, err := access.Board(r, nil)
 	if err != nil {
 		return web.Fail(err)
 	}
-	columns, err := model.Query[models.Column]().WhereEq("board_id", board.ID).OrderBy("position").OrderBy("id").Get(r)
+	changed := events.BoardChanged{BoardID: board.ID}
+
+	return inertia.Render("Boards/Show", inertia.Props{
+		"board": inertia.Props{"id": board.ID, "name": board.Name},
+		"role":  member.Role,
+		"columns": inertia.Lazy(func(ctx context.Context) ([]models.Column, error) {
+			return columnsOf(ctx, board.ID)
+		}).Live(changed).Throttle(100 * time.Millisecond),
+		"activity": inertia.Lazy(func(ctx context.Context) ([]Entry, error) {
+			return recent(ctx, board.ID)
+		}).Live(changed),
+	})
+}
+
+// columnsOf returns the board's columns, each with its cards, in order.
+func columnsOf(ctx context.Context, boardID int64) ([]models.Column, error) {
+	columns, err := model.Query[models.Column]().WhereEq("board_id", boardID).OrderBy("position").OrderBy("id").Get(ctx)
 	if err != nil {
-		return web.Fail(err)
+		return nil, err
 	}
-	cards, err := model.Query[models.Card]().WhereEq("board_id", board.ID).OrderBy("position").OrderBy("id").Get(r)
+	cards, err := model.Query[models.Card]().WhereEq("board_id", boardID).OrderBy("position").OrderBy("id").Get(ctx)
 	if err != nil {
-		return web.Fail(err)
+		return nil, err
 	}
 	byColumn := map[int64][]models.Card{}
 	for _, c := range cards {
@@ -86,11 +107,29 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render("Boards/Show", inertia.Props{
-		"board":   inertia.Props{"id": board.ID, "name": board.Name},
-		"role":    member.Role,
-		"columns": columns,
-	})
+	return columns, nil
+}
+
+// Entry is one line of the activity feed.
+type Entry struct {
+	ID      int64     `json:"id"`
+	WhoID   int64     `json:"who_id"`
+	Who     string    `json:"who"`
+	Summary string    `json:"summary"`
+	At      time.Time `json:"at"`
+}
+
+func recent(ctx context.Context, boardID int64) ([]Entry, error) {
+	rows, err := model.Query[models.Activity]().WhereEq("board_id", boardID).With("user").OrderByDesc("id").Limit(30).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	entries := make([]Entry, 0, len(rows))
+	for _, a := range rows {
+		entries = append(entries, Entry{ID: a.ID, WhoID: a.UserID, Who: a.User.Name, Summary: a.Summary, At: a.CreatedAt})
+	}
+
+	return entries, nil
 }
 
 func Update(r *web.Request) *web.Response {
@@ -105,6 +144,7 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Update(r, &board, db.Values{"name": form.Name}); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, board.ID, "renamed the board to “"+board.Name+"”")
 
 	return web.Back()
 }

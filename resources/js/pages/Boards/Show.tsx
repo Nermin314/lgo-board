@@ -18,10 +18,12 @@ import {
 } from '@dnd-kit/sortable';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import ActivityPanel, { type Entry } from '@/components/board/ActivityPanel';
 import BoardColumn from '@/components/board/BoardColumn';
 import CardDialog from '@/components/board/CardDialog';
 import { CardBody } from '@/components/board/CardItem';
 import Composer from '@/components/board/Composer';
+import { Avatars, Connection, Cursors, usePresence } from '@/components/board/Presence';
 import { Button, Input } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import type { Card, Column, Role, SharedProps } from '@/types';
@@ -30,6 +32,7 @@ interface Props {
     board: { id: number; name: string };
     role: Role;
     columns: Column[];
+    activity: Entry[];
 }
 
 const cardId = (id: string | number) => Number(String(id).replace('card-', ''));
@@ -39,8 +42,13 @@ const isCard = (id: string | number) => String(id).startsWith('card-');
 // reload keeps the page in place and only refetches what a change affects.
 const reload = { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] };
 
-export default function Show({ board, role, columns: serverColumns }: Props) {
-    const { errors } = usePage<SharedProps>().props;
+export default function Show({ board, role, columns: serverColumns, activity }: Props) {
+    const { errors, auth } = usePage<SharedProps>().props;
+    const me = auth.user!;
+    const area = useRef<HTMLDivElement>(null);
+    const { members, cursors } = usePresence(board.id, me, area);
+    const [showActivity, setShowActivity] = useState(true);
+    const dragging = useRef(false);
     const [columns, setColumns] = useState(serverColumns);
     const [active, setActive] = useState<Card | null>(null);
     const [open, setOpen] = useState<Card | null>(null);
@@ -50,8 +58,12 @@ export default function Show({ board, role, columns: serverColumns }: Props) {
     const canEdit = role !== 'viewer';
     const notice = errors.card ?? errors.column;
 
-    // The server is the source of truth: every response replaces local state.
-    useEffect(() => setColumns(serverColumns), [serverColumns]);
+    // The server is the source of truth: every response, and every live update
+    // from someone else, replaces local state. A drag in progress keeps its
+    // local state until the drop; the drop's own response brings the rest.
+    useEffect(() => {
+        if (!dragging.current) setColumns(serverColumns);
+    }, [serverColumns]);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -64,6 +76,7 @@ export default function Show({ board, role, columns: serverColumns }: Props) {
             : cols.find((c) => c.id === columnId(id));
 
     const onDragStart = ({ active }: DragStartEvent) => {
+        dragging.current = true;
         if (!isCard(active.id)) return;
         const col = columnOf(active.id);
         origin.current = col?.id ?? null;
@@ -92,6 +105,7 @@ export default function Show({ board, role, columns: serverColumns }: Props) {
     };
 
     const onDragEnd = ({ active, over }: DragEndEvent) => {
+        dragging.current = false;
         setActive(null);
         if (!over) return setColumns(serverColumns);
 
@@ -175,10 +189,21 @@ export default function Show({ board, role, columns: serverColumns }: Props) {
                     <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 capitalize dark:bg-zinc-800">
                         {role}
                     </span>
+                    <div className="ml-4 flex items-center gap-4">
+                        <Avatars members={members} me={me} />
+                        <Connection />
+                    </div>
+                    <Button
+                        variant="ghost"
+                        className="ml-auto h-8 text-zinc-500"
+                        onClick={() => setShowActivity((v) => !v)}
+                    >
+                        {showActivity ? 'Hide activity' : 'Activity'}
+                    </Button>
                     {role === 'owner' && (
                         <Button
                             variant="ghost"
-                            className="ml-auto h-8 text-zinc-500"
+                            className="h-8 text-zinc-500"
                             onClick={() => confirm(`Delete “${board.name}” and all its cards?`) && router.delete(base)}
                         >
                             Delete board
@@ -193,45 +218,52 @@ export default function Show({ board, role, columns: serverColumns }: Props) {
                     {notice}
                 </div>
             )}
-            <div className="flex flex-1 items-start gap-4 overflow-x-auto p-5">
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCorners}
-                    onDragStart={onDragStart}
-                    onDragOver={onDragOver}
-                    onDragEnd={onDragEnd}
-                >
-                    <SortableContext items={columns.map((c) => `col-${c.id}`)} strategy={horizontalListSortingStrategy}>
-                        {columns.map((column) => (
-                            <BoardColumn
-                                key={column.id}
-                                column={column}
-                                canEdit={canEdit}
-                                onOpen={setOpen}
-                                onAddCard={addCard}
-                                onRename={(id, name) => router.patch(`${base}/columns/${id}`, { name }, reload)}
-                                onDelete={(c) =>
-                                    confirm(`Delete “${c.name}” and its ${c.cards.length} cards?`) &&
-                                    router.delete(`${base}/columns/${c.id}`, reload)
+            <div className="flex min-h-0 flex-1">
+                <div ref={area} className="relative flex flex-1 items-start gap-4 overflow-x-auto p-5">
+                    <Cursors cursors={cursors} />
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCorners}
+                        onDragStart={onDragStart}
+                        onDragOver={onDragOver}
+                        onDragEnd={onDragEnd}
+                    >
+                        <SortableContext
+                            items={columns.map((c) => `col-${c.id}`)}
+                            strategy={horizontalListSortingStrategy}
+                        >
+                            {columns.map((column) => (
+                                <BoardColumn
+                                    key={column.id}
+                                    column={column}
+                                    canEdit={canEdit}
+                                    onOpen={setOpen}
+                                    onAddCard={addCard}
+                                    onRename={(id, name) => router.patch(`${base}/columns/${id}`, { name }, reload)}
+                                    onDelete={(c) =>
+                                        confirm(`Delete “${c.name}” and its ${c.cards.length} cards?`) &&
+                                        router.delete(`${base}/columns/${c.id}`, reload)
+                                    }
+                                />
+                            ))}
+                        </SortableContext>
+                        <DragOverlay>{active && <CardBody card={active} lifted />}</DragOverlay>
+                    </DndContext>
+
+                    {canEdit && (
+                        <div className="w-72 shrink-0 rounded-xl border border-dashed border-zinc-300 p-2 dark:border-zinc-700">
+                            <Composer
+                                label="Add a column"
+                                placeholder="Column name"
+                                onSubmit={(name, done) =>
+                                    router.post(`${base}/columns`, { name }, { ...reload, onSuccess: done })
                                 }
                             />
-                        ))}
-                    </SortableContext>
-                    <DragOverlay>{active && <CardBody card={active} lifted />}</DragOverlay>
-                </DndContext>
-
-                {canEdit && (
-                    <div className="w-72 shrink-0 rounded-xl border border-dashed border-zinc-300 p-2 dark:border-zinc-700">
-                        <Composer
-                            label="Add a column"
-                            placeholder="Column name"
-                            onSubmit={(name, done) =>
-                                router.post(`${base}/columns`, { name }, { ...reload, onSuccess: done })
-                            }
-                        />
-                    </div>
-                )}
-                {columns.length === 0 && !canEdit && <p className="text-sm text-zinc-500">This board is empty.</p>}
+                        </div>
+                    )}
+                    {columns.length === 0 && !canEdit && <p className="text-sm text-zinc-500">This board is empty.</p>}
+                </div>
+                {showActivity && <ActivityPanel entries={activity} />}
             </div>
             {open && <CardDialog card={open} base={base} canEdit={canEdit} onClose={() => setOpen(null)} />}
             <Link href="/boards" className="sr-only">

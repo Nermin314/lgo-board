@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"context"
+	"encoding/json"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -9,6 +11,9 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
+	"html/template"
+	"net/url"
+	"strconv"
 
 	"app/commands"
 	"app/database/migrations"
@@ -38,7 +43,8 @@ func Options() laravel.Options {
 				ErrorPage: "Error",
 			})
 		},
-		Views: resources.Views,
+		Views:     resources.Views,
+		ViewFuncs: viewFuncs,
 
 		Drivers:    []db.Driver{sqlite.Driver, postgres.Driver},
 		Migrations: migrations.All,
@@ -65,4 +71,29 @@ func share(r *web.Request) (inertia.Props, error) {
 		"status": r.Session().Get("status"),
 		"auth":   inertia.Props{"user": user},
 	}, nil
+}
+
+// viewFuncs gives the root view {{reverbClient}}: the browser's Echo settings,
+// read at runtime so one built binary works on any host.
+func viewFuncs(ctx context.Context) template.FuncMap {
+	return template.FuncMap{
+		"reverbClient": func() template.JS {
+			cfg := config.From(ctx).Broadcasting
+			conn, ok := cfg.Connections["reverb"]
+			if cfg.Connection != "reverb" || !ok || conn.Key == "" {
+				return "null"
+			}
+			u, err := url.Parse(conn.URL)
+			if err != nil {
+				return "null"
+			}
+			port, _ := strconv.Atoi(u.Port())
+			if port == 0 {
+				port = map[bool]int{true: 443, false: 80}[u.Scheme == "https"]
+			}
+			b, _ := json.Marshal(map[string]any{"key": conn.Key, "host": u.Hostname(), "port": port, "tls": u.Scheme == "https"})
+
+			return template.JS(b)
+		},
+	}
 }

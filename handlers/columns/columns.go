@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/activity"
 	"app/handlers/access"
 	"app/models"
 	"app/ordering"
@@ -38,6 +39,7 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &column); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, board.ID, "added the column “"+column.Name+"”")
 
 	return web.Back()
 }
@@ -51,9 +53,11 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	old := column.Name
 	if err := model.Update(r, &column, db.Values{"name": form.Name}); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, column.BoardID, "renamed “"+old+"” to “"+column.Name+"”")
 
 	return web.Back()
 }
@@ -67,6 +71,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err := model.Delete(r, &column); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, column.BoardID, "deleted the column “"+column.Name+"”")
 
 	return web.Back()
 }

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
 
+	"app/activity"
 	"app/handlers/access"
 	"app/models"
 	"app/ordering"
@@ -52,6 +53,7 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Update(r, &column, db.Values{"position": pos}); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, board.ID, "moved the column “"+column.Name+"”")
 
 	return web.Back()
 }

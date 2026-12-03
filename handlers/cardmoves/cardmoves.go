@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/activity"
 	"app/handlers/access"
 	"app/models"
 	"app/ordering"
@@ -43,12 +44,12 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	inBoard, err := model.Query[models.Column]().WhereEq("board_id", board.ID).WhereEq("id", form.ColumnID).Exists(r)
+	column, err := model.Query[models.Column]().WhereEq("board_id", board.ID).WhereEq("id", form.ColumnID).First(r)
+	if db.IsNotFound(err) {
+		return web.Invalid("column_id", "That column isn't on this board.")
+	}
 	if err != nil {
 		return web.Fail(err)
-	}
-	if !inBoard {
-		return web.Invalid("column_id", "That column isn't on this board.")
 	}
 
 	lo, err := neighbour(r, form.ColumnID, card.ID, form.PrevID)
@@ -66,6 +67,7 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Update(r, &card, db.Values{"column_id": form.ColumnID, "position": position}); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, board.ID, "moved “"+card.Title+"” to "+column.Name)
 
 	return web.Back()
 }

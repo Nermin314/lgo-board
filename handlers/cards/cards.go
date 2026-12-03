@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/activity"
 	"app/handlers/access"
 	"app/models"
 	"app/ordering"
@@ -51,12 +52,12 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	inBoard, err := model.Query[models.Column]().WhereEq("board_id", board.ID).WhereEq("id", form.ColumnID).Exists(r)
+	column, err := model.Query[models.Column]().WhereEq("board_id", board.ID).WhereEq("id", form.ColumnID).First(r)
+	if db.IsNotFound(err) {
+		return web.Invalid("column_id", "That column isn't on this board.")
+	}
 	if err != nil {
 		return web.Fail(err)
-	}
-	if !inBoard {
-		return web.Invalid("column_id", "That column isn't on this board.")
 	}
 	last, err := model.Query[models.Card]().WhereEq("column_id", form.ColumnID).OrderByDesc("position").First(r)
 	if err != nil && !db.IsNotFound(err) {
@@ -66,6 +67,7 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &card); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, board.ID, "added “"+card.Title+"” to "+column.Name)
 
 	return web.Back()
 }
@@ -91,6 +93,11 @@ func Update(r *web.Request) *web.Response {
 	if changed == 0 {
 		return web.Invalid("card", Conflict)
 	}
+	title := card.Title
+	if t, ok := form.Title.Get(); ok {
+		title = t
+	}
+	activity.Record(r, card.BoardID, "edited “"+title+"”")
 
 	return web.Back()
 }
@@ -103,6 +110,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err := model.Delete(r, &card); err != nil {
 		return web.Fail(err)
 	}
+	activity.Record(r, card.BoardID, "deleted “"+card.Title+"”")
 
 	return web.Back()
 }
