@@ -13,4 +13,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_210000_add_archived_at_to_boards_table", Run: addArchivedAtToBoardsTable},
 	{Name: "2026_12_03_220000_create_board_exports_table", Run: createBoardExportsTable},
 	{Name: "2026_12_03_230000_add_labels_to_cards_table", Run: addLabelsToCardsTable},
+	{Name: "2026_12_03_231000_backfill_card_labels", Run: backfillCardLabels},
 }

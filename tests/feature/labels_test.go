@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/database/migrations"
 	"app/features"
 	"app/models"
 	"app/tests"
@@ -98,4 +99,21 @@ func TestTheOwnerSwitchesLabelsForTheirBoard(t *testing.T) {
 
 	client.ActingAs(&owner).From(page).Delete(page + "/labels").AssertRedirectBackWithoutErrors()
 	client.ActingAs(&editor).Get(page).AssertProp("labels", false)
+}
+
+func TestCardsFromBeforeLabelsStillLoad(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	board := tests.BoardOf(t, client, &owner)
+	addCard(t, client, &owner, board, "Older than labels")
+	if _, err := db.Table("cards").Update(client.Context(), db.Values{"labels": nil}); err != nil {
+		t.Fatal(err)
+	}
+
+	backfill := migrations.All[slices.IndexFunc(migrations.All, func(m db.Migration) bool { return m.Name == "2026_12_03_231000_backfill_card_labels" })]
+	if err := backfill.Run(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&owner).Get(fmt.Sprintf("/boards/%d", board.ID)).AssertOK().AssertProp("columns.0.cards.0.title", "Older than labels")
 }
