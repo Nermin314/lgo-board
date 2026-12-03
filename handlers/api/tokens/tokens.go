@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
@@ -34,8 +35,13 @@ func User(r *web.Request) (*models.User, error) {
 	if err != nil {
 		return nil, err
 	}
-	now := time.Now()
-	_ = model.Update(r, &t, db.Values{"last_used_at": &now})
+	// Note use at most once a minute: a write on every request makes reads
+	// queue behind it (SQLite has one writer), for a value nobody needs to
+	// the second.
+	now := date.Now(r)
+	if t.LastUsedAt == nil || now.Sub(*t.LastUsedAt) >= time.Minute {
+		_ = model.Update(r, &t, db.Values{"last_used_at": &now})
+	}
 
 	return t.User, nil
 }

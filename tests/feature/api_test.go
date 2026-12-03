@@ -3,9 +3,11 @@ package feature_test
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"go.laravel.com/factory"
 	"go.laravel.com/hash"
+	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/kanban"
@@ -85,4 +87,31 @@ func TestTheAPIHidesOtherPeoplesBoards(t *testing.T) {
 	_, token := apiUser(t, client)
 
 	client.WithToken(token).GetJSON(fmt.Sprintf("/api/boards/%d", board.ID)).AssertNotFound()
+}
+
+func TestTokenUseIsNotedAtMostOncePerMinute(t *testing.T) {
+	client := tests.New(t)
+	client.Freeze()
+	user, token := apiUser(t, client)
+	tests.BoardOf(t, client, &user)
+	lastUsed := func() time.Time {
+		tok, err := model.Query[models.APIToken]().WhereEq("user_id", user.ID).First(client.Context())
+		if err != nil || tok.LastUsedAt == nil {
+			t.Fatalf("token = %+v, err = %v", tok, err)
+		}
+		return *tok.LastUsedAt
+	}
+
+	client.WithToken(token).GetJSON("/api/boards").AssertOK()
+	first := lastUsed()
+	client.Travel(30 * time.Second)
+	client.WithToken(token).GetJSON("/api/boards").AssertOK()
+	if !lastUsed().Equal(first) {
+		t.Fatal("last_used_at was written again within a minute")
+	}
+	client.Travel(31 * time.Second)
+	client.WithToken(token).GetJSON("/api/boards").AssertOK()
+	if !lastUsed().After(first) {
+		t.Fatal("last_used_at wasn't updated after a minute")
+	}
 }
