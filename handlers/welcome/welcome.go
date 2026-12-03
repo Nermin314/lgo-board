@@ -1,11 +1,17 @@
 package welcome
 
 import (
-	laravel "go.laravel.com"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
+
+	"app/models"
 )
 
+// Show is the landing page; signed-in users go straight to their boards.
 func Show(r *web.Request) *web.Response {
-	return inertia.Render("Welcome", inertia.Props{"laravelVersion": laravel.Version})
+	if models.CurrentUser(r) != nil {
+		return web.RedirectRoute("dashboard")
+	}
+
+	return inertia.Render("Welcome")
 }

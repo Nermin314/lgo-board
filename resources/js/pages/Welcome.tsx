@@ -1,73 +1,76 @@
-import { useEffect, useRef, useState } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { Logo } from '@/components/ui';
 
-import laravel from '../../images/laravel.svg';
-import sky from '../../images/sky.webp';
+const preview = [
+    { name: 'To do', cards: ['Write the launch post', 'Record the demo'] },
+    { name: 'Doing', cards: ['Live cursors'] },
+    { name: 'Done', cards: ['Single-binary deploy', 'Drag and drop'] },
+];
 
-interface Props {
-    laravelVersion: string;
-}
-
-const docs = 'https://laravel.com/go/docs';
-
-export default function Welcome({ laravelVersion }: Props) {
+export default function Welcome() {
     return (
         <>
-            <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
-                <Terrain />
+            <Head title="Plan together, in real time" />
+            <div className="flex min-h-dvh flex-col">
+                <header className="flex h-16 items-center justify-between px-6">
+                    <Logo />
+                    <nav className="flex items-center gap-2 text-sm">
+                        <Link
+                            href="/login"
+                            className="rounded-lg px-3 py-2 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400"
+                        >
+                            Log in
+                        </Link>
+                        <Link
+                            href="/register"
+                            className="rounded-lg bg-zinc-900 px-3.5 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
+                        >
+                            Sign up
+                        </Link>
+                    </nav>
+                </header>
 
-                <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
-                    <img
-                        src={laravel}
-                        alt="Laravel"
-                        title={`Laravel for Go v${laravelVersion}`}
-                        className="h-6 w-auto opacity-65"
-                    />
-                    <a
-                        href={docs}
-                        target="_blank"
-                        className="font-medium text-zinc-450 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
-                    >
-                        Documentation
-                    </a>
-                </footer>
+                <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-6 pt-16 pb-24 text-center">
+                    <p className="mb-5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                        Built on Laravel Go · one binary, one command
+                    </p>
+                    <h1 className="max-w-2xl text-5xl font-semibold tracking-tight text-balance sm:text-6xl">
+                        Plan together, <span className="font-serif font-normal italic">in real time.</span>
+                    </h1>
+                    <p className="mt-5 max-w-xl text-lg text-pretty text-zinc-600 dark:text-zinc-400">
+                        Boards, columns and cards that everyone on your team sees move the moment they change.
+                    </p>
+                    <div className="mt-8 flex gap-3">
+                        <Link
+                            href="/register"
+                            className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark"
+                        >
+                            Start a board — it's free
+                        </Link>
+                    </div>
+
+                    <div className="mt-16 grid w-full grid-cols-1 gap-4 rounded-2xl border border-zinc-200 bg-white/60 p-4 text-left shadow-sm sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+                        {preview.map((col) => (
+                            <div key={col.name} className="rounded-xl bg-zinc-100/80 p-3 dark:bg-zinc-800/60">
+                                <p className="mb-3 flex items-center justify-between text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                                    {col.name}
+                                    <span className="font-normal">{col.cards.length}</span>
+                                </p>
+                                <div className="grid gap-2">
+                                    {col.cards.map((c) => (
+                                        <div
+                                            key={c}
+                                            className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm shadow-xs dark:border-zinc-700 dark:bg-zinc-900"
+                                        >
+                                            {c}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </main>
             </div>
-        </>
-    );
-}
-
-/** Draws the WebGPU terrain, keeping the sky image for browsers without WebGPU. */
-function Terrain() {
-    const canvas = useRef<HTMLCanvasElement>(null);
-    const [rendering, setRendering] = useState(false);
-
-    useEffect(() => {
-        let stop: (() => void) | undefined;
-        let cancelled = false;
-
-        import('../welcome/terrain')
-            .then(({ renderTerrain }) => renderTerrain(canvas.current!))
-            .then((dispose) => {
-                if (cancelled) return dispose();
-                stop = dispose;
-                setRendering(true);
-            })
-            .catch(() => undefined);
-
-        return () => {
-            cancelled = true;
-            stop?.();
-        };
-    }, []);
-
-    return (
-        <>
-            {!rendering && (
-                <div
-                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
-                    style={{ backgroundImage: `url(${sky})` }}
-                />
-            )}
-            <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         </>
     );
 }

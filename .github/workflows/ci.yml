@@ -1,37 +1,37 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+    push:
+        branches: [main]
+    pull_request:
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: npm ci
-      - name: Typecheck and build the frontend
-        run: npm run types:check && npm run build
-      - run: go vet ./...
-      - run: go test -race ./...
-      - name: Cross-compile the single binary
-        run: |
-          for arch in amd64 arm64; do
-            GOOS=linux GOARCH=$arch go build -ldflags="-s -w" -o dist/board-linux-$arch .
-          done
-          ls -la dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: board-linux
-          path: dist/
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - uses: actions/setup-go@v5
+              with:
+                  go-version-file: go.mod
+            - run: npm ci
+            - name: Typecheck and build the frontend
+              run: npm run types:check && npm run build
+            - run: go vet ./...
+            - run: go test -race ./...
+            - name: Cross-compile the single binary
+              run: |
+                  for arch in amd64 arm64; do
+                    GOOS=linux GOARCH=$arch go build -ldflags="-s -w" -o dist/board-linux-$arch .
+                  done
+                  ls -la dist
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: board-linux
+                  path: dist/

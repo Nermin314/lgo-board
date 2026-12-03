@@ -3,15 +3,50 @@ package routes
 import (
 	"net/http"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/boards"
+	"app/handlers/cardmoves"
+	"app/handlers/cards"
+	"app/handlers/columnmoves"
+	"app/handlers/columns"
+	"app/handlers/registrations"
+	"app/handlers/sessions"
 	"app/handlers/welcome"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show)
+	route.Get("/", welcome.Show).Name("home")
+
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", sessions.Create).Name("login")
+		route.Post("/login", sessions.Store).Name("login.store")
+		route.Get("/register", registrations.Create).Name("register")
+		route.Post("/register", registrations.Store).Name("register.store")
+	})
+
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Post("/logout", sessions.Destroy).Name("logout")
+
+		route.Get("/boards", boards.Index).Name("dashboard")
+		route.Post("/boards", boards.Store).Name("boards.store")
+		route.Get("/boards/{board}", boards.Show).Name("boards.show")
+		route.Patch("/boards/{board}", boards.Update).Name("boards.update")
+		route.Delete("/boards/{board}", boards.Destroy).Name("boards.destroy")
+
+		route.Post("/boards/{board}/columns", columns.Store).Name("columns.store")
+		route.Patch("/boards/{board}/columns/{column}", columns.Update).Name("columns.update")
+		route.Delete("/boards/{board}/columns/{column}", columns.Destroy).Name("columns.destroy")
+		route.Patch("/boards/{board}/columns/{column}/position", columnmoves.Update).Name("columns.move")
+
+		route.Post("/boards/{board}/cards", cards.Store).Name("cards.store")
+		route.Patch("/boards/{board}/cards/{card}", cards.Update).Name("cards.update")
+		route.Delete("/boards/{board}/cards/{card}", cards.Destroy).Name("cards.destroy")
+		route.Patch("/boards/{board}/cards/{card}/position", cardmoves.Update).Name("cards.move")
+	})
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
