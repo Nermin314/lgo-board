@@ -514,6 +514,14 @@
         "responses": {
           "202": {
             "description": "Accepted",
+            "headers": {
+              "Location": {
+                "description": "Where the created or accepted resource can be found.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
