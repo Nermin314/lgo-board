@@ -23,6 +23,7 @@ import BoardColumn from '@/components/board/BoardColumn';
 import CardDialog from '@/components/board/CardDialog';
 import { CardBody } from '@/components/board/CardItem';
 import Composer from '@/components/board/Composer';
+import MembersPanel, { type People } from '@/components/board/MembersPanel';
 import { Avatars, Connection, Cursors, usePresence } from '@/components/board/Presence';
 import { Button, Input } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
@@ -33,6 +34,7 @@ interface Props {
     role: Role;
     columns: Column[];
     activity: Entry[];
+    members: People;
 }
 
 const cardId = (id: string | number) => Number(String(id).replace('card-', ''));
@@ -42,12 +44,13 @@ const isCard = (id: string | number) => String(id).startsWith('card-');
 // reload keeps the page in place and only refetches what a change affects.
 const reload = { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] };
 
-export default function Show({ board, role, columns: serverColumns, activity }: Props) {
+export default function Show({ board, role, columns: serverColumns, activity, members: people }: Props) {
     const { errors, auth } = usePage<SharedProps>().props;
     const me = auth.user!;
     const area = useRef<HTMLDivElement>(null);
     const { members, cursors } = usePresence(board.id, me, area);
-    const [showActivity, setShowActivity] = useState(true);
+    const [panel, setPanel] = useState<'activity' | 'members' | null>('activity');
+    const toggle = (p: 'activity' | 'members') => setPanel((v) => (v === p ? null : p));
     const dragging = useRef(false);
     const [columns, setColumns] = useState(serverColumns);
     const [active, setActive] = useState<Card | null>(null);
@@ -195,10 +198,19 @@ export default function Show({ board, role, columns: serverColumns, activity }: 
                     </div>
                     <Button
                         variant="ghost"
-                        className="ml-auto h-8 text-zinc-500"
-                        onClick={() => setShowActivity((v) => !v)}
+                        className={`ml-auto h-8 ${panel === 'members' ? 'text-zinc-900 dark:text-white' : 'text-zinc-500'}`}
+                        onClick={() => toggle('members')}
+                        aria-pressed={panel === 'members'}
                     >
-                        {showActivity ? 'Hide activity' : 'Activity'}
+                        {role === 'owner' ? 'Share' : 'Members'} · {people.members.length}
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        className={`h-8 ${panel === 'activity' ? 'text-zinc-900 dark:text-white' : 'text-zinc-500'}`}
+                        onClick={() => toggle('activity')}
+                        aria-pressed={panel === 'activity'}
+                    >
+                        Activity
                     </Button>
                     {role === 'owner' && (
                         <Button
@@ -263,7 +275,8 @@ export default function Show({ board, role, columns: serverColumns, activity }: 
                     )}
                     {columns.length === 0 && !canEdit && <p className="text-sm text-zinc-500">This board is empty.</p>}
                 </div>
-                {showActivity && <ActivityPanel entries={activity} />}
+                {panel === 'activity' && <ActivityPanel entries={activity} />}
+                {panel === 'members' && <MembersPanel base={base} people={people} owner={role === 'owner'} />}
             </div>
             {open && <CardDialog card={open} base={base} canEdit={canEdit} onClose={() => setOpen(null)} />}
             <Link href="/boards" className="sr-only">

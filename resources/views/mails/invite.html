@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Join “{{.Board}}”</h1>
+<p>{{.Inviter}} invited you to work on <strong>{{.Board}}</strong> as {{if eq .Role "viewer"}}a viewer{{else}}an editor{{end}}.</p>
+
+{{template "mail::button" (dict "Label" "Open the invite" "URL" .URL)}}
+
+<p>The link works for {{.Days}} days. If you don't have an account yet, you can create one on the way.</p>
+{{end}}
+
+{{define "subcopy"}}{{template "mail::subcopy" (render "link" .)}}{{end}}
+
+{{define "link"}}If the button doesn't work, paste this into your browser:<br>{{.URL}}{{end}}

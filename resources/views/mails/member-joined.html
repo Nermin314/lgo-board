@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>{{.Member}} joined “{{.Board}}”</h1>
+<p>{{.Member}} accepted your invite and can now work on the board as {{if eq .Role "viewer"}}a viewer{{else}}an editor{{end}}.</p>
+
+{{template "mail::button" (dict "Label" "Open the board" "URL" (route "boards.show" "board" .BoardID))}}
+{{end}}

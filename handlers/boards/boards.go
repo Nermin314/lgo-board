@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -68,7 +69,59 @@ func Show(r *web.Request) *web.Response {
 		"activity": inertia.Lazy(func(ctx context.Context) ([]Entry, error) {
 			return recent(ctx, board.ID)
 		}).Live(changed),
+		"members": inertia.Lazy(func(ctx context.Context) (People, error) {
+			return people(ctx, board.ID, member.Role == models.RoleOwner)
+		}).Live(changed),
 	})
+}
+
+// People are the board's members, and for its owner the pending invites.
+type People struct {
+	Members []Person  `json:"members"`
+	Invites []Pending `json:"invites"`
+}
+
+type Person struct {
+	ID     int64  `json:"id"`
+	UserID int64  `json:"user_id"`
+	Name   string `json:"name"`
+	Email  string `json:"email"`
+	Role   string `json:"role"`
+}
+
+type Pending struct {
+	ID        int64     `json:"id"`
+	Email     string    `json:"email"`
+	Role      string    `json:"role"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+func people(ctx context.Context, boardID int64, owner bool) (People, error) {
+	rows, err := model.Query[models.BoardMember]().WhereEq("board_id", boardID).With("user").OrderBy("id").Get(ctx)
+	if err != nil {
+		return People{}, err
+	}
+	out := People{Members: make([]Person, 0, len(rows)), Invites: []Pending{}}
+	for _, m := range rows {
+		out.Members = append(out.Members, Person{ID: m.ID, UserID: m.UserID, Name: m.User.Name, Email: m.User.Email, Role: m.Role})
+	}
+	if !owner {
+		return out, nil
+	}
+	invites, err := model.Query[models.BoardInvite]().
+		WhereEq("board_id", boardID).
+		WhereEq("status", models.InvitePending).
+		Where("expires_at", ">", date.Now(ctx)).
+		OrderBy("id").
+		Get(ctx)
+	if err != nil {
+		return out, err
+	}
+	for _, i := range invites {
+		out.Invites = append(out.Invites, Pending{ID: i.ID, Email: i.Email, Role: i.Role, ExpiresAt: i.ExpiresAt})
+	}
+
+	return out, nil
 }
 
 // Entry is one line of the activity feed.

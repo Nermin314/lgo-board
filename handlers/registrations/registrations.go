@@ -52,5 +52,6 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("boards.show", "board", &board)
+	// Someone who signed up from an invite link goes back to the invite.
+	return auth.RedirectIntendedRoute("boards.show", "board", &board)
 }

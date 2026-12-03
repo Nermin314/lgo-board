@@ -5,14 +5,18 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/acceptances"
 	"app/handlers/boards"
 	"app/handlers/cardmoves"
 	"app/handlers/cards"
 	"app/handlers/columnmoves"
 	"app/handlers/columns"
+	"app/handlers/invites"
+	"app/handlers/members"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
@@ -46,6 +50,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Patch("/boards/{board}/cards/{card}", cards.Update).Name("cards.update")
 		route.Delete("/boards/{board}/cards/{card}", cards.Destroy).Name("cards.destroy")
 		route.Patch("/boards/{board}/cards/{card}/position", cardmoves.Update).Name("cards.move")
+
+		route.Post("/boards/{board}/invites", invites.Store).Name("invites.store")
+		route.Delete("/boards/{board}/invites/{invite}", invites.Destroy).Name("invites.destroy")
+		route.Delete("/boards/{board}/members/{member}", members.Destroy).Name("members.destroy")
+
+		// The emailed link. A guest is sent to log in (or sign up) and comes
+		// back here; accepting posts to the same signed URL.
+		route.Middleware(middleware.ValidateSignature{}).Group(func(route *routing.Router) {
+			route.Get("/invites/{invite}", invites.Show).Name("invites.show")
+			route.Post("/invites/{invite}", acceptances.Store).Name("invites.accept")
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
