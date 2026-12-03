@@ -9,6 +9,7 @@ import (
 	"app/handlers/access"
 	"app/kanban"
 	"app/models"
+	"app/workflows"
 )
 
 // NewBoard is the input for creating a board.
@@ -46,6 +47,9 @@ func Store(r *web.Request) *web.Response {
 	}
 	board, err := models.NewBoard(r, models.CurrentUser(r), form.Name)
 	if err != nil {
+		return web.Fail(err)
+	}
+	if err := workflows.WatchIdle(r, board.ID); err != nil {
 		return web.Fail(err)
 	}
 

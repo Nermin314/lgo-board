@@ -30,7 +30,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Card, Column, Role, SharedProps } from '@/types';
 
 interface Props {
-    board: { id: number; name: string };
+    board: { id: number; name: string; archived_at: string | null };
     role: Role;
     columns: Column[];
     activity: Entry[];
@@ -212,6 +212,15 @@ export default function Show({ board, role, columns: serverColumns, activity, me
                     >
                         Activity
                     </Button>
+                    {role === 'owner' && !board.archived_at && (
+                        <Button
+                            variant="ghost"
+                            className="h-8 text-zinc-500"
+                            onClick={() => router.post(`${base}/archive`, {}, { preserveScroll: true })}
+                        >
+                            Archive
+                        </Button>
+                    )}
                     {role === 'owner' && (
                         <Button
                             variant="ghost"
@@ -225,6 +234,22 @@ export default function Show({ board, role, columns: serverColumns, activity, me
             }
         >
             <Head title={board.name} />
+            {board.archived_at && (
+                <div className="mx-5 mt-4 flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                    <span className="flex-1">
+                        This board is archived, so it's hidden from the dashboard. Any change brings it back.
+                    </span>
+                    {role === 'owner' && (
+                        <Button
+                            variant="secondary"
+                            className="h-8"
+                            onClick={() => router.delete(`${base}/archive`, { preserveScroll: true })}
+                        >
+                            Restore
+                        </Button>
+                    )}
+                </div>
+            )}
             {notice && (
                 <div className="mx-5 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
                     {notice}

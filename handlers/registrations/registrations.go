@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/workflows"
 )
 
 type SignUp struct {
@@ -46,6 +47,9 @@ func Store(r *web.Request) *web.Response {
 	}
 	board, err := models.NewBoard(r, &user, "My first board")
 	if err != nil {
+		return web.Fail(err)
+	}
+	if err := workflows.WatchIdle(r, board.ID); err != nil {
 		return web.Fail(err)
 	}
 	if err := auth.Login(r, &user, false); err != nil {

@@ -205,6 +205,9 @@ type Summary struct {
 	Name      string    `json:"name"`
 	Role      string    `json:"role"`
 	UpdatedAt time.Time `json:"updated_at"`
+	// ArchivedAt is set once the board sat idle for 30 days (or its owner
+	// archived it). Any change to the board clears it.
+	ArchivedAt *time.Time `json:"archived_at"`
 }
 
 // BoardsOf lists the boards user belongs to, newest membership first.
@@ -215,7 +218,7 @@ func BoardsOf(ctx context.Context, user *models.User) ([]Summary, error) {
 	}
 	boards := make([]Summary, 0, len(memberships))
 	for _, m := range memberships {
-		boards = append(boards, Summary{ID: m.Board.ID, Name: m.Board.Name, Role: m.Role, UpdatedAt: m.Board.UpdatedAt})
+		boards = append(boards, Summary{ID: m.Board.ID, Name: m.Board.Name, Role: m.Role, UpdatedAt: m.Board.UpdatedAt, ArchivedAt: m.Board.ArchivedAt})
 	}
 
 	return boards, nil

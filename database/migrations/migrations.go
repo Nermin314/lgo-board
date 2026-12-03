@@ -10,4 +10,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_160000_create_activities_table", Run: createActivitiesTable},
 	{Name: "2026_12_03_180000_create_api_tokens_table", Run: createAPITokensTable},
 	{Name: "2026_12_03_200000_create_board_invites_table", Run: createBoardInvitesTable},
+	{Name: "2026_12_03_210000_add_archived_at_to_boards_table", Run: addArchivedAtToBoardsTable},
 }

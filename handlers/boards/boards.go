@@ -17,6 +17,7 @@ import (
 	"app/handlers/access"
 	"app/kanban"
 	"app/models"
+	"app/workflows"
 )
 
 type BoardForm struct {
@@ -46,6 +47,9 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := workflows.WatchIdle(r, board.ID); err != nil {
+		return web.Fail(err)
+	}
 
 	return web.RedirectRoute("boards.show", "board", &board)
 }
@@ -61,7 +65,7 @@ func Show(r *web.Request) *web.Response {
 	changed := events.BoardChanged{BoardID: board.ID}
 
 	return inertia.Render("Boards/Show", inertia.Props{
-		"board": inertia.Props{"id": board.ID, "name": board.Name},
+		"board": inertia.Props{"id": board.ID, "name": board.Name, "archived_at": board.ArchivedAt},
 		"role":  member.Role,
 		"columns": inertia.Lazy(func(ctx context.Context) ([]models.Column, error) {
 			return kanban.Columns(ctx, board.ID)

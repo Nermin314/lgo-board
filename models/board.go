@@ -19,11 +19,12 @@ const (
 )
 
 type Board struct {
-	ID        int64     `json:"id"`
-	OwnerID   int64     `json:"owner_id"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         int64      `json:"id"`
+	OwnerID    int64      `json:"owner_id"`
+	Name       string     `json:"name"`
+	ArchivedAt *time.Time `json:"archived_at"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
 
 	Columns []Column      `json:"columns,omitzero" model:"has_many"`
 	Members []BoardMember `json:"members,omitzero" model:"has_many"`

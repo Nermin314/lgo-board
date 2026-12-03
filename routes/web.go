@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/acceptances"
+	"app/handlers/archives"
 	"app/handlers/boards"
 	"app/handlers/cardmoves"
 	"app/handlers/cards"
@@ -40,6 +41,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/boards/{board}", boards.Show).Name("boards.show")
 		route.Patch("/boards/{board}", boards.Update).Name("boards.update")
 		route.Delete("/boards/{board}", boards.Destroy).Name("boards.destroy")
+		route.Post("/boards/{board}/archive", archives.Store).Name("boards.archive")
+		route.Delete("/boards/{board}/archive", archives.Destroy).Name("boards.restore")
 
 		route.Post("/boards/{board}/columns", columns.Store).Name("columns.store")
 		route.Patch("/boards/{board}/columns/{column}", columns.Update).Name("columns.update")

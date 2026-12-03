@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { Button, Input } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import type { Role } from '@/types';
@@ -8,6 +9,7 @@ interface Summary {
     name: string;
     role: Role;
     updated_at: string;
+    archived_at: string | null;
 }
 
 const ago = (iso: string) => {
@@ -22,16 +24,34 @@ const ago = (iso: string) => {
     return 'just now';
 };
 
-export default function Index({ boards }: { boards: Summary[] }) {
+export default function Index({ boards: all }: { boards: Summary[] }) {
+    const [showArchived, setShowArchived] = useState(false);
+    const archived = all.filter((b) => b.archived_at).length;
+    const boards = all.filter((b) => Boolean(b.archived_at) === showArchived);
+
     return (
         <AppLayout>
             <Head title="Your boards" />
             <div className="mx-auto w-full max-w-5xl px-6 py-10">
                 <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Your boards</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            {showArchived ? 'Archived boards' : 'Your boards'}
+                        </h1>
                         <p className="mt-1 text-sm text-zinc-500">
                             {boards.length} {boards.length === 1 ? 'board' : 'boards'}
+                            {(archived > 0 || showArchived) && (
+                                <>
+                                    {' · '}
+                                    <button
+                                        type="button"
+                                        className="underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+                                        onClick={() => setShowArchived((v) => !v)}
+                                    >
+                                        {showArchived ? 'Back to active boards' : `Show archived (${archived})`}
+                                    </button>
+                                </>
+                            )}
                         </p>
                     </div>
                     <Form action="/boards" method="post" className="flex gap-2" resetOnSuccess>
@@ -57,7 +77,9 @@ export default function Index({ boards }: { boards: Summary[] }) {
 
                 {boards.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-zinc-300 p-12 text-center text-sm text-zinc-500 dark:border-zinc-700">
-                        No boards yet. Create one to get started.
+                        {showArchived
+                            ? 'Nothing archived. Boards left untouched for 30 days end up here.'
+                            : 'No boards yet. Create one to get started.'}
                     </div>
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -80,7 +102,7 @@ export default function Index({ boards }: { boards: Summary[] }) {
                                     <span className="rounded bg-zinc-100 px-1.5 py-0.5 capitalize dark:bg-zinc-800">
                                         {b.role}
                                     </span>
-                                    updated {ago(b.updated_at)}
+                                    {b.archived_at ? `archived ${ago(b.archived_at)}` : `updated ${ago(b.updated_at)}`}
                                 </p>
                             </Link>
                         ))}
