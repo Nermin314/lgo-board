@@ -27,7 +27,7 @@ export default function CardDialog({
         router.patch(
             `${base}/cards/${card.id}/labels`,
             { labels: next },
-            { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] },
+            { preserveScroll: true, preserveState: true, only: ['columns', 'activity', 'errors'] },
         );
     };
 
@@ -45,7 +45,7 @@ export default function CardDialog({
             {
                 preserveScroll: true,
                 preserveState: true,
-                only: ['columns', 'errors'],
+                only: ['columns', 'activity', 'errors'],
                 onFinish: () => setSaving(false),
                 onSuccess: onClose,
                 onError: onClose,
@@ -57,7 +57,7 @@ export default function CardDialog({
         router.delete(`${base}/cards/${card.id}`, {
             preserveScroll: true,
             preserveState: true,
-            only: ['columns', 'errors'],
+            only: ['columns', 'activity', 'errors'],
             onSuccess: onClose,
         });
     };

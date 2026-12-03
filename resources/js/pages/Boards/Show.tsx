@@ -46,7 +46,7 @@ const columnId = (id: string | number) => Number(String(id).replace('col-', ''))
 const isCard = (id: string | number) => String(id).startsWith('card-');
 
 // reload keeps the page in place and only refetches what a change affects.
-const reload = { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] };
+const reload = { preserveScroll: true, preserveState: true, only: ['columns', 'activity', 'errors'] };
 
 export default function Show({
     board,
