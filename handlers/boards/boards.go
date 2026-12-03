@@ -14,6 +14,7 @@ import (
 	"app/activity"
 	"app/events"
 	"app/handlers/access"
+	"app/kanban"
 	"app/models"
 )
 
@@ -25,27 +26,11 @@ func (f *BoardForm) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(80)))
 }
 
-// Summary is a board as the dashboard lists it.
-type Summary struct {
-	ID        int64     `json:"id"`
-	Name      string    `json:"name"`
-	Role      string    `json:"role"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
 // Index lists the boards the user belongs to.
 func Index(r *web.Request) *web.Response {
-	memberships, err := model.Query[models.BoardMember]().
-		WhereEq("user_id", models.CurrentUser(r).ID).
-		With("board").
-		OrderByDesc("id").
-		Get(r)
+	boards, err := kanban.BoardsOf(r, models.CurrentUser(r))
 	if err != nil {
 		return web.Fail(err)
-	}
-	boards := make([]Summary, 0, len(memberships))
-	for _, m := range memberships {
-		boards = append(boards, Summary{ID: m.Board.ID, Name: m.Board.Name, Role: m.Role, UpdatedAt: m.Board.UpdatedAt})
 	}
 
 	return inertia.Render("Boards/Index", inertia.Props{"boards": boards})
@@ -78,36 +63,12 @@ func Show(r *web.Request) *web.Response {
 		"board": inertia.Props{"id": board.ID, "name": board.Name},
 		"role":  member.Role,
 		"columns": inertia.Lazy(func(ctx context.Context) ([]models.Column, error) {
-			return columnsOf(ctx, board.ID)
+			return kanban.Columns(ctx, board.ID)
 		}).Live(changed).Throttle(100 * time.Millisecond),
 		"activity": inertia.Lazy(func(ctx context.Context) ([]Entry, error) {
 			return recent(ctx, board.ID)
 		}).Live(changed),
 	})
-}
-
-// columnsOf returns the board's columns, each with its cards, in order.
-func columnsOf(ctx context.Context, boardID int64) ([]models.Column, error) {
-	columns, err := model.Query[models.Column]().WhereEq("board_id", boardID).OrderBy("position").OrderBy("id").Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	cards, err := model.Query[models.Card]().WhereEq("board_id", boardID).OrderBy("position").OrderBy("id").Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	byColumn := map[int64][]models.Card{}
-	for _, c := range cards {
-		byColumn[c.ColumnID] = append(byColumn[c.ColumnID], c)
-	}
-	for i := range columns {
-		columns[i].Cards = byColumn[columns[i].ID]
-		if columns[i].Cards == nil {
-			columns[i].Cards = []models.Card{}
-		}
-	}
-
-	return columns, nil
 }
 
 // Entry is one line of the activity feed.

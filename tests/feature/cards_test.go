@@ -10,8 +10,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
-	"app/handlers/cardmoves"
-	"app/handlers/cards"
+	"app/kanban"
 	"app/models"
 	"app/ordering"
 	"app/tests"
@@ -70,7 +69,7 @@ func TestEditingACardChecksItsVersion(t *testing.T) {
 
 	// A second tab still holds version 1.
 	client.ActingAs(&me).From(fmt.Sprintf("/boards/%d", board.ID)).Patch(path, url.Values{"title": {"Stale edit"}, "version": {"1"}}).
-		AssertInvalidMessage("card", cards.Conflict)
+		AssertInvalidMessage("card", kanban.Conflict)
 	client.AssertDatabaseHas("cards", db.Values{"id": c.ID, "title": "First edit", "version": 2})
 }
 
@@ -116,7 +115,7 @@ func TestMovingNextToAStaleNeighbourIsRefused(t *testing.T) {
 	// The client thinks B is in To do, but it's in Doing.
 	client.ActingAs(&me).From(fmt.Sprintf("/boards/%d", board.ID)).Patch(fmt.Sprintf("/boards/%d/cards/%d/position", board.ID, a.ID), url.Values{
 		"column_id": {fmt.Sprint(cols[0].ID)}, "prev_id": {fmt.Sprint(b.ID)},
-	}).AssertInvalidMessage("card", cardmoves.Stale)
+	}).AssertInvalidMessage("card", kanban.Stale)
 }
 
 func TestReorderingColumns(t *testing.T) {
