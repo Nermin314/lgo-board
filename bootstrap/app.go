@@ -41,6 +41,9 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// A reverse proxy on the same machine (tailscale serve, Caddy)
+			// terminates TLS; trust its X-Forwarded-* so URLs stay https.
+			m.Proxies = []string{"127.0.0.1/32", "::1/128"}
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
