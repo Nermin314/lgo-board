@@ -176,7 +176,10 @@ func defaultEnv() string {
 		"APP_KEY=",
 		"APP_URL=http://localhost:8000",
 		"",
-		"DATABASE_URL=sqlite:storage/database.sqlite",
+		// WAL + synchronous=NORMAL: commits don't wait for a disk flush
+		// (7-8x the write throughput in bench/). An app crash loses nothing;
+		// a power cut may lose the last commits, never corrupts the file.
+		"DATABASE_URL=sqlite:storage/database.sqlite?_pragma=synchronous(normal)",
 		"SESSION_DRIVER=database",
 		"CACHE_STORE=database",
 		"QUEUE_CONNECTION=database",

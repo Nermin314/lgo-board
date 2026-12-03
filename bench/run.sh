@@ -38,7 +38,7 @@ if [[ $DB == postgres ]]; then
   sleep 1
   DATABASE_URL=postgres://postgres:bench@127.0.0.1:55432/board?sslmode=disable
 else
-  DATABASE_URL=sqlite:storage/database.sqlite
+  DATABASE_URL=sqlite:storage/database.sqlite?${SQLITE_PARAMS:-_pragma=synchronous(normal)}
 fi
 cat > .env <<ENV
 APP_NAME=Board

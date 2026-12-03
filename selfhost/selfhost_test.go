@@ -80,7 +80,7 @@ func TestDefaultEnvHasFreshSecrets(t *testing.T) {
 	if a == b {
 		t.Error("two installs got the same Reverb secrets")
 	}
-	for _, want := range []string{"APP_ENV=production", "DATABASE_URL=sqlite:storage/database.sqlite", "BROADCAST_CONNECTION=reverb"} {
+	for _, want := range []string{"APP_ENV=production", "DATABASE_URL=sqlite:storage/database.sqlite?_pragma=synchronous(normal)", "BROADCAST_CONNECTION=reverb"} {
 		if !strings.Contains(a, want) {
 			t.Errorf("missing %s", want)
 		}
