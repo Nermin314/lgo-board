@@ -24,3 +24,17 @@ cp .env.example .env && go run . key:generate && go run . migrate
 npm run dev         # air-reloaded server + queue worker + Vite
 go test ./...
 ```
+
+## API
+
+Get a token with your account's email and password, then send it as a
+bearer token. The reference is at `/docs`, generated from the code by
+[lgo-openapi](https://github.com/Nermin314/lgo-openapi).
+
+```sh
+curl -X POST localhost:8000/api/tokens -H 'Content-Type: application/json' \
+  -d '{"email":"you@example.com","password":"…","name":"my script"}'
+curl localhost:8000/api/boards -H "Authorization: Bearer brd_…"
+```
+
+Regenerate the reference after changing the API: `go generate ./docs`.

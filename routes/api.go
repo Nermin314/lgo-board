@@ -1,16 +1,26 @@
 package routes
 
 import (
-	laravel "go.laravel.com"
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
+
+	"app/handlers/api/tokens"
+	"app/handlers/api/boards"
+	"app/handlers/api/cards"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
-	route.Get("/version", version)
-}
+	route.Post("/tokens", tokens.Store).Name("api.tokens.store")
 
-func version(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"laravel": laravel.Version})
+	route.Middleware(auth.Via(tokens.User)).Group(func(route *routing.Router) {
+		route.Get("/boards", boards.Index).Name("api.boards.index")
+		route.Post("/boards", boards.Store).Name("api.boards.store")
+		route.Get("/boards/{board}", boards.Show).Name("api.boards.show")
+
+		route.Post("/boards/{board}/cards", cards.Store).Name("api.cards.store")
+		route.Patch("/boards/{board}/cards/{card}", cards.Update).Name("api.cards.update")
+		route.Patch("/boards/{board}/cards/{card}/position", cards.Move).Name("api.cards.move")
+		route.Delete("/boards/{board}/cards/{card}", cards.Destroy).Name("api.cards.destroy")
+	})
 }
