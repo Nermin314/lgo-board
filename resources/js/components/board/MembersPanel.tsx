@@ -25,7 +25,7 @@ export default function MembersPanel({ base, people, owner }: { base: string; pe
             <h2 className="px-4 pt-4 pb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Members</h2>
             <ul className="grid gap-2.5 px-4">
                 {people.members.map((m) => (
-                    <li key={m.id} className="group flex items-center gap-2.5 text-sm">
+                    <li key={m.id} className="group flex min-w-0 items-center gap-2.5 text-sm">
                         <span
                             className="grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white"
                             style={{ background: colorOf(m.user_id) }}
@@ -36,7 +36,7 @@ export default function MembersPanel({ base, people, owner }: { base: string; pe
                             <span className="block truncate font-medium">{m.name}</span>
                             <span className="block truncate text-xs text-zinc-500">{m.email}</span>
                         </span>
-                        <span className="text-xs text-zinc-500 capitalize">{m.role}</span>
+                        <span className="shrink-0 text-xs text-zinc-500 capitalize">{m.role}</span>
                         {owner && m.role !== 'owner' && (
                             <button
                                 type="button"
@@ -96,7 +96,7 @@ export default function MembersPanel({ base, people, owner }: { base: string; pe
                             </h2>
                             <ul className="grid gap-2 px-4 pb-4">
                                 {people.invites.map((i) => (
-                                    <li key={i.id} className="flex items-center gap-2 text-sm">
+                                    <li key={i.id} className="flex min-w-0 items-center gap-2 text-sm">
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate">{i.email}</span>
                                             <span className="block text-xs text-zinc-500">
