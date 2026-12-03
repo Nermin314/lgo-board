@@ -23,6 +23,7 @@ import BoardColumn from '@/components/board/BoardColumn';
 import CardDialog from '@/components/board/CardDialog';
 import { CardBody } from '@/components/board/CardItem';
 import Composer from '@/components/board/Composer';
+import ExportMenu, { type Export } from '@/components/board/ExportMenu';
 import MembersPanel, { type People } from '@/components/board/MembersPanel';
 import { Avatars, Connection, Cursors, usePresence } from '@/components/board/Presence';
 import { Button, Input } from '@/components/ui';
@@ -35,6 +36,7 @@ interface Props {
     columns: Column[];
     activity: Entry[];
     members: People;
+    exports: Export[];
 }
 
 const cardId = (id: string | number) => Number(String(id).replace('card-', ''));
@@ -44,7 +46,7 @@ const isCard = (id: string | number) => String(id).startsWith('card-');
 // reload keeps the page in place and only refetches what a change affects.
 const reload = { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] };
 
-export default function Show({ board, role, columns: serverColumns, activity, members: people }: Props) {
+export default function Show({ board, role, columns: serverColumns, activity, members: people, exports }: Props) {
     const { errors, auth } = usePage<SharedProps>().props;
     const me = auth.user!;
     const area = useRef<HTMLDivElement>(null);
@@ -204,6 +206,7 @@ export default function Show({ board, role, columns: serverColumns, activity, me
                     >
                         {role === 'owner' ? 'Share' : 'Members'} · {people.members.length}
                     </Button>
+                    <ExportMenu base={base} exports={exports} />
                     <Button
                         variant="ghost"
                         className={`h-8 ${panel === 'activity' ? 'text-zinc-900 dark:text-white' : 'text-zinc-500'}`}

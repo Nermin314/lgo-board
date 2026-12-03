@@ -16,6 +16,8 @@ import (
 	"app/handlers/cards"
 	"app/handlers/columnmoves"
 	"app/handlers/columns"
+	"app/handlers/exportfiles"
+	"app/handlers/exports"
 	"app/handlers/invites"
 	"app/handlers/members"
 	"app/handlers/registrations"
@@ -57,6 +59,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/boards/{board}/invites", invites.Store).Name("invites.store")
 		route.Delete("/boards/{board}/invites/{invite}", invites.Destroy).Name("invites.destroy")
 		route.Delete("/boards/{board}/members/{member}", members.Destroy).Name("members.destroy")
+		route.Post("/boards/{board}/exports", exports.Store).Name("exports.store")
 
 		// The emailed link. A guest is sent to log in (or sign up) and comes
 		// back here; accepting posts to the same signed URL.
@@ -65,6 +68,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/invites/{invite}", acceptances.Store).Name("invites.accept")
 		})
 	})
+
+	// Signed, expiring download links: they work without a session, so API
+	// clients can fetch the files too.
+	route.Middleware(middleware.ValidateSignature{}).
+		Get("/exports/{export}/{format}", exportfiles.Show).Name("exports.download")
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

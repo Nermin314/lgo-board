@@ -5,9 +5,10 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
-	"app/handlers/api/tokens"
 	"app/handlers/api/boards"
 	"app/handlers/api/cards"
+	"app/handlers/api/exports"
+	"app/handlers/api/tokens"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
@@ -22,5 +23,8 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Patch("/boards/{board}/cards/{card}", cards.Update).Name("api.cards.update")
 		route.Patch("/boards/{board}/cards/{card}/position", cards.Move).Name("api.cards.move")
 		route.Delete("/boards/{board}/cards/{card}", cards.Destroy).Name("api.cards.destroy")
+
+		route.Post("/boards/{board}/exports", exports.Store).Name("api.exports.store")
+		route.Get("/boards/{board}/exports/{export}", exports.Show).Name("api.exports.show")
 	})
 }

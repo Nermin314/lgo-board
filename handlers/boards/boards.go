@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/activity"
+	"app/boardexport"
 	"app/events"
 	"app/handlers/access"
 	"app/kanban"
@@ -72,6 +73,9 @@ func Show(r *web.Request) *web.Response {
 		}).Live(changed).Throttle(100 * time.Millisecond),
 		"activity": inertia.Lazy(func(ctx context.Context) ([]Entry, error) {
 			return recent(ctx, board.ID)
+		}).Live(changed),
+		"exports": inertia.Lazy(func(ctx context.Context) ([]boardexport.Export, error) {
+			return boardexport.Recent(ctx, board.ID, models.CurrentUser(r).ID)
 		}).Live(changed),
 		"members": inertia.Lazy(func(ctx context.Context) (People, error) {
 			return people(ctx, board.ID, member.Role == models.RoleOwner)
