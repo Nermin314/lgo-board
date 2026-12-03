@@ -7,7 +7,7 @@ toolchain go1.27.4
 ignore ./node_modules
 
 require (
-	github.com/Nermin314/lgo-openapi v0.1.1
+	github.com/Nermin314/lgo-openapi v0.1.3
 	go.laravel.com v0.1.1
 )
 
@@ -59,7 +59,5 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.62.0 // indirect
 )
-
-replace github.com/Nermin314/lgo-openapi => ../openapi
 
 tool github.com/Nermin314/lgo-openapi/cmd/lgo-openapi

@@ -11,31 +11,15 @@ permissions:
 jobs:
     test:
         runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: board
         steps:
-            # go.mod has `replace github.com/Nermin314/lgo-openapi => ../openapi`
-            # while lgo-openapi is private, so check both repos out side by side.
-            # LGO_OPENAPI_TOKEN: a fine-grained token with read access to it.
-            # Drop the second checkout and the replace once it's public.
             - uses: actions/checkout@v4
-              with:
-                  path: board
-            - uses: actions/checkout@v4
-              with:
-                  repository: Nermin314/lgo-openapi
-                  path: openapi
-                  token: ${{ secrets.LGO_OPENAPI_TOKEN }}
             - uses: actions/setup-node@v4
               with:
                   node-version: 24
                   cache: npm
-                  cache-dependency-path: board/package-lock.json
             - uses: actions/setup-go@v5
               with:
-                  go-version-file: board/go.mod
-                  cache-dependency-path: board/go.sum
+                  go-version-file: go.mod
             - run: npm ci
             - name: Typecheck and build the frontend
               run: npm run types:check && npm run build
@@ -50,4 +34,4 @@ jobs:
             - uses: actions/upload-artifact@v4
               with:
                   name: board-linux
-                  path: board/dist/
+                  path: dist/
