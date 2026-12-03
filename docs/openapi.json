@@ -232,6 +232,9 @@
                   "body": null,
                   "position": "string",
                   "version": 1,
+                  "labels": [
+                    "string"
+                  ],
                   "created_at": "2026-01-01T12:00:00Z",
                   "updated_at": "2026-01-01T12:00:00Z"
                 }
@@ -318,6 +321,9 @@
                   "body": null,
                   "position": "string",
                   "version": 1,
+                  "labels": [
+                    "string"
+                  ],
                   "created_at": "2026-01-01T12:00:00Z",
                   "updated_at": "2026-01-01T12:00:00Z"
                 }
@@ -452,6 +458,9 @@
                   "body": null,
                   "position": "string",
                   "version": 1,
+                  "labels": [
+                    "string"
+                  ],
                   "created_at": "2026-01-01T12:00:00Z",
                   "updated_at": "2026-01-01T12:00:00Z"
                 }
@@ -804,6 +813,13 @@
             "format": "int64",
             "description": "Version goes up on every change, so an edit made from a stale copy is\nrefused instead of silently overwriting someone else's."
           },
+          "labels": {
+            "type": "array",
+            "description": "Labels are colours from features.Labels, shown on boards that have\nthe card-labels feature.",
+            "items": {
+              "type": "string"
+            }
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -821,6 +837,7 @@
           "body",
           "position",
           "version",
+          "labels",
           "created_at",
           "updated_at"
         ]

@@ -22,6 +22,7 @@ import (
 	"app/database/schema"
 	"app/database/seeders"
 	"app/docs"
+	"app/features"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -64,6 +65,7 @@ func Options() laravel.Options {
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 		Workflows: workflows.All,
+		Features:  features.All,
 
 		Services: laravel.BuildServices(services.New),
 	}

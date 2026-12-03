@@ -6,12 +6,16 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
+	"go.laravel.com/model"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/features"
 	"app/handlers/acceptances"
 	"app/handlers/archives"
+	"app/handlers/boardlabels"
 	"app/handlers/boards"
+	"app/handlers/cardlabels"
 	"app/handlers/cardmoves"
 	"app/handlers/cards"
 	"app/handlers/columnmoves"
@@ -23,6 +27,7 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
+	"app/models"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -55,6 +60,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Patch("/boards/{board}/cards/{card}", cards.Update).Name("cards.update")
 		route.Delete("/boards/{board}/cards/{card}", cards.Destroy).Name("cards.destroy")
 		route.Patch("/boards/{board}/cards/{card}/position", cardmoves.Update).Name("cards.move")
+		route.Middleware(middleware.RequireFeature(features.CardLabels).For(boardScope)).
+			Patch("/boards/{board}/cards/{card}/labels", cardlabels.Update).Name("cards.labels")
+		route.Post("/boards/{board}/labels", boardlabels.Store).Name("boards.labels.on")
+		route.Delete("/boards/{board}/labels", boardlabels.Destroy).Name("boards.labels.off")
 
 		route.Post("/boards/{board}/invites", invites.Store).Name("invites.store")
 		route.Delete("/boards/{board}/invites/{invite}", invites.Destroy).Name("invites.destroy")
@@ -77,4 +86,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
+}
+
+// boardScope decides board-scoped feature flags from the {board} route.
+func boardScope(r *web.Request) (*models.Board, error) {
+	board, err := model.FromRoute[models.Board](r, "board")
+
+	return &board, err
 }

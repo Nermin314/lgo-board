@@ -2,8 +2,12 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cx } from '@/components/ui';
 import type { Card } from '@/types';
+import { LABELS, type Label, useLabelsOn } from './labels';
 
 export function CardBody({ card, lifted }: { card: Card; lifted?: boolean }) {
+    const labelsOn = useLabelsOn();
+    const labels = labelsOn ? (card.labels ?? []) : [];
+
     return (
         <div
             className={cx(
@@ -11,6 +15,13 @@ export function CardBody({ card, lifted }: { card: Card; lifted?: boolean }) {
                 lifted && 'rotate-2 shadow-lg ring-1 ring-zinc-900/5',
             )}
         >
+            {labels.length > 0 && (
+                <div className="mb-1.5 flex gap-1" aria-label={`Labels: ${labels.join(', ')}`}>
+                    {labels.map((l) => (
+                        <span key={l} className={cx('h-1.5 w-8 rounded-full', LABELS[l as Label])} />
+                    ))}
+                </div>
+            )}
             <p className="leading-snug break-words">{card.title}</p>
             {card.body && (
                 <p className="mt-1.5 flex items-center gap-1 text-xs text-zinc-500">

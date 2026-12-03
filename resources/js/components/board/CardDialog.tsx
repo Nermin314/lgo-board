@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { Button, Field, Input, Textarea } from '@/components/ui';
+import { Button, cx, Field, Input, Textarea } from '@/components/ui';
 import type { Card } from '@/types';
+import { LABELS, type Label, useLabelsOn } from './labels';
 
 export default function CardDialog({
     card,
@@ -17,6 +18,18 @@ export default function CardDialog({
     const [title, setTitle] = useState(card.title);
     const [body, setBody] = useState(card.body ?? '');
     const [saving, setSaving] = useState(false);
+    const labelsOn = useLabelsOn();
+    const [labels, setLabels] = useState<string[]>(card.labels ?? []);
+
+    const toggleLabel = (l: Label) => {
+        const next = labels.includes(l) ? labels.filter((x) => x !== l) : [...labels, l];
+        setLabels(next);
+        router.patch(
+            `${base}/cards/${card.id}/labels`,
+            { labels: next },
+            { preserveScroll: true, preserveState: true, only: ['columns', 'errors'] },
+        );
+    };
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -70,6 +83,31 @@ export default function CardDialog({
                             maxLength={200}
                         />
                     </Field>
+                    {labelsOn && (
+                        <div className="grid gap-1.5">
+                            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Labels</span>
+                            <div className="flex gap-2">
+                                {(Object.keys(LABELS) as Label[]).map((l) => (
+                                    <button
+                                        key={l}
+                                        type="button"
+                                        disabled={!canEdit}
+                                        onClick={() => toggleLabel(l)}
+                                        aria-pressed={labels.includes(l)}
+                                        aria-label={l}
+                                        title={l}
+                                        className={cx(
+                                            'h-6 w-10 rounded-md transition',
+                                            LABELS[l],
+                                            labels.includes(l)
+                                                ? 'ring-2 ring-zinc-900 ring-offset-2 dark:ring-white dark:ring-offset-zinc-900'
+                                                : 'opacity-35 hover:opacity-70',
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     <Field label="Notes">
                         <Textarea
                             rows={6}

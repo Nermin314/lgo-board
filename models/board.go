@@ -6,6 +6,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/feature"
 	"go.laravel.com/model"
 
 	"app/ordering"
@@ -41,6 +42,12 @@ type BoardMember struct {
 
 	User  *User  `json:"user,omitzero" model:"belongs_to"`
 	Board *Board `json:"board,omitzero" model:"belongs_to"`
+}
+
+// FeatureScope lets feature flags be decided per board, so everyone on a
+// board sees the same thing.
+func (b *Board) FeatureScope() string {
+	return feature.KeyOf("Board", b.ID)
 }
 
 // DefaultColumns start every new board.

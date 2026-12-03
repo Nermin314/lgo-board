@@ -21,6 +21,7 @@ export interface Card {
     body: string | null;
     position: string;
     version: number;
+    labels: string[] | null;
 }
 
 export interface Column {

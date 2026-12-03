@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/db"
+)
 
 type Card struct {
 	ID       int64   `json:"id"`
@@ -11,7 +15,10 @@ type Card struct {
 	Position string  `json:"position"`
 	// Version goes up on every change, so an edit made from a stale copy is
 	// refused instead of silently overwriting someone else's.
-	Version   int64     `json:"version" db:",default"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Version int64 `json:"version" db:",default"`
+	// Labels are colours from features.Labels, shown on boards that have
+	// the card-labels feature.
+	Labels    db.JSON[[]string] `json:"labels"`
+	CreatedAt time.Time         `json:"created_at"`
+	UpdatedAt time.Time         `json:"updated_at"`
 }

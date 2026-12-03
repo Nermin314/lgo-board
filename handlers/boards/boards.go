@@ -6,6 +6,7 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/feature"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -15,6 +16,7 @@ import (
 	"app/activity"
 	"app/boardexport"
 	"app/events"
+	"app/features"
 	"app/handlers/access"
 	"app/kanban"
 	"app/models"
@@ -68,6 +70,9 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Boards/Show", inertia.Props{
 		"board": inertia.Props{"id": board.ID, "name": board.Name, "archived_at": board.ArchivedAt},
 		"role":  member.Role,
+		"labels": inertia.Lazy(func(ctx context.Context) (bool, error) {
+			return feature.For(&board).Active(ctx, features.CardLabels)
+		}).Live(changed),
 		"columns": inertia.Lazy(func(ctx context.Context) ([]models.Column, error) {
 			return kanban.Columns(ctx, board.ID)
 		}).Live(changed).Throttle(100 * time.Millisecond),
