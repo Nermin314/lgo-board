@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Benchmarks the single binary: builds it (timing a cold build), starts
-# `./board up` in a fresh directory on its own ports, creates a user and an API
+# `./lanes up` in a fresh directory on its own ports, creates a user and an API
 # token, runs bench/board.js with k6 (in Docker), samples memory, and prints a
 # Markdown table. Usage: bench/run.sh [sqlite|postgres]
 set -euo pipefail
@@ -25,9 +25,9 @@ echo "== build" >&2
 cd "$ROOT"
 npm run build >/dev/null
 start=$(date +%s.%N)
-GOCACHE=$(mktemp -d) GOFLAGS=-trimpath CGO_ENABLED=0 go build -ldflags="-s -w" -o "$WORK/board" .
+GOCACHE=$(mktemp -d) GOFLAGS=-trimpath CGO_ENABLED=0 go build -ldflags="-s -w" -o "$WORK/lanes" .
 cold=$(echo "$(date +%s.%N) - $start" | bc)
-size=$(stat -c %s "$WORK/board")
+size=$(stat -c %s "$WORK/lanes")
 
 echo "== start ($DB)" >&2
 mkdir -p "$WORK/app"
@@ -41,7 +41,7 @@ else
   DATABASE_URL=sqlite:storage/database.sqlite?${SQLITE_PARAMS:-_pragma=synchronous(normal)}
 fi
 cat > .env <<ENV
-APP_NAME=Board
+APP_NAME=Lanes
 APP_ENV=production
 APP_DEBUG=false
 APP_KEY=
@@ -64,8 +64,8 @@ REVERB_SERVER_PORT=$WS_PORT
 MAIL_MAILER=log
 LOG_LEVEL=warning
 ENV
-APP_BASE_PATH=$PWD "$WORK/board" key:generate --force >/dev/null
-"$WORK/board" up > "$OUT/up.log" 2>&1 &
+APP_BASE_PATH=$PWD "$WORK/lanes" key:generate --force >/dev/null
+"$WORK/lanes" up > "$OUT/up.log" 2>&1 &
 UP=$!
 until curl -fs "$BASE/up" >/dev/null 2>&1; do sleep 0.3; done
 sleep 2 # let the queue worker, scheduler and Reverb come up

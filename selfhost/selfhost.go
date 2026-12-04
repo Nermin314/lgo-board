@@ -1,4 +1,4 @@
-// Package selfhost runs the whole app from one binary: `./board up` unpacks
+// Package selfhost runs the whole app from one binary: `./lanes up` unpacks
 // the embedded frontend, prepares .env and the database on first start, then
 // supervises the web server, queue worker, scheduler and Reverb as child
 // processes of the same binary.
@@ -30,7 +30,7 @@ import (
 // Children are the commands `up` runs, in start order.
 var Children = []string{"serve", "queue:work", "schedule:work", "reverb:start"}
 
-// Run implements `board up [-dir path] [-without name,...]` and returns the
+// Run implements `lanes up [-dir path] [-without name,...]` and returns the
 // process exit code.
 func Run(public fs.FS, args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("up", flag.ContinueOnError)
@@ -170,7 +170,7 @@ func firstRun(self, base string, log func(string, ...any)) error {
 
 func defaultEnv() string {
 	return strings.Join([]string{
-		"APP_NAME=Board",
+		"APP_NAME=Lanes",
 		"APP_ENV=production",
 		"APP_DEBUG=false",
 		"APP_KEY=",

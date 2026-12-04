@@ -71,7 +71,7 @@ export function Logo({ className }: { className?: string }) {
                 <span className="rounded-[2px] bg-white/70" />
                 <span className="rounded-[2px] bg-white/40" />
             </span>
-            Board
+            Lanes
         </span>
     );
 }

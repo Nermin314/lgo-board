@@ -1,7 +1,8 @@
-# Board
+# Lanes
 
 A realtime collaborative Kanban board built on [Laravel Go](https://github.com/laravel/go).
-It ships as **one file**: `./board up` starts the web server, the WebSocket
+Cards move between lanes and everyone on the board sees it happen.
+It ships as **one file**: `./lanes up` starts the web server, the WebSocket
 server, a queue worker and the scheduler, with the frontend built in.
 
 ![Ada's board with Bob's live cursor, coloured labels and the activity feed](.github/images/board.png)
@@ -29,12 +30,12 @@ A live update never moves a card out from under someone who's dragging it.
 
 ```sh
 npm ci && npm run build
-go build -o board .
-./board up
+go build -o lanes .
+./lanes up
 ```
 
-Copy `board` to any Linux machine (`GOOS=linux GOARCH=arm64` works too) and run
-`./board up` in an empty directory. On first start it unpacks the frontend into
+Copy `lanes` to any Linux machine (`GOOS=linux GOARCH=arm64` works too) and run
+`./lanes up` in an empty directory. On first start it unpacks the frontend into
 `public/`, creates `storage/`, writes `.env` with new secrets, and migrates an
 SQLite database. Then it runs four processes from the same binary and restarts
 any that exit:
@@ -86,7 +87,7 @@ link for each file. The links work for an hour, without a token.
 
 ## Benchmarks
 
-`bench/run.sh` builds the binary, starts `./board up` in a fresh directory,
+`bench/run.sh` builds the binary, starts `./lanes up` in a fresh directory,
 signs up a user, and runs [k6](https://k6.io) (in Docker) against three
 endpoints, each for 20 seconds with 20 virtual users:
 
@@ -132,7 +133,7 @@ npm run types:check && npm run check && npm run build
 Where things are: `handlers/` (one package per resource), `kanban/` (card logic
 shared by the pages and the API), `workflows/` (invites, idle archive), `jobs/`
 (digest; exports live in `boardexport/`), `features/` (flags), `selfhost/`
-(`./board up`), `resources/js/` (React pages), `tests/feature/` (HTTP tests).
+(`./lanes up`), `resources/js/` (React pages), `tests/feature/` (HTTP tests).
 
 ## License
 

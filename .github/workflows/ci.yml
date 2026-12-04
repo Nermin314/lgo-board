@@ -28,10 +28,10 @@ jobs:
             - name: Cross-compile the single binary
               run: |
                   for arch in amd64 arm64; do
-                    GOOS=linux GOARCH=$arch go build -ldflags="-s -w" -o dist/board-linux-$arch .
+                    GOOS=linux GOARCH=$arch go build -ldflags="-s -w" -o dist/lanes-linux-$arch .
                   done
                   ls -la dist
             - uses: actions/upload-artifact@v4
               with:
-                  name: board-linux
+                  name: lanes-linux
                   path: dist/
