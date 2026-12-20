@@ -7,8 +7,8 @@ toolchain go1.27.4
 ignore ./node_modules
 
 require (
-	github.com/Nermin314/lgo-openapi v0.1.3
-	go.laravel.com v0.1.1
+	github.com/Nermin314/lgo-openapi v0.1.5
+	go.laravel.com v0.4.0
 )
 
 require (

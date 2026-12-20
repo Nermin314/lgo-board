@@ -35,7 +35,7 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r, "card")
+	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -57,7 +57,7 @@ func Move(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r, "card")
+	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -79,7 +79,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r, "card")
+	card, err := model.Query[models.Card]().WhereEq("board_id", board.ID).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}

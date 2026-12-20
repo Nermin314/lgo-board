@@ -17,7 +17,7 @@ type Ability func(models.BoardMember) auth.Ability[models.User]
 // Board returns the {board} route model and the user's membership. Boards the
 // user isn't a member of are reported as missing (404), not forbidden.
 func Board(r *web.Request, ability Ability) (models.Board, models.BoardMember, error) {
-	board, err := model.FromRoute[models.Board](r, "board")
+	board, err := model.FromRoute[models.Board](r)
 	if err != nil {
 		return board, models.BoardMember{}, err
 	}

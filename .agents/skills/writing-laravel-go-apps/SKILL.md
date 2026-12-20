@@ -93,7 +93,7 @@ Keeping these packages flat under `handlers/` avoids import collisions and alias
 
 A handler should read like a short summary of the HTTP exchange:
 
-1. Read typed input from the request: body input via `r.Validate[NewPost]()` or `r.Bind[NewPost]()` (body only; never reads query parameters), query parameters via `r.Query[PostFilters]()` or `r.QueryInto(&filters)` (query string only; there are no untyped `r.Input`/`r.String`/`r.File` helpers), route models via `model.FromRoute[models.Post](r, "post")`, and the signed-in user via `models.CurrentUser(r)`.
+1. Read typed input from the request: body input via `r.Validate[NewPost]()` or `r.Bind[NewPost]()` (body only; never reads query parameters), query parameters via `r.Query[PostFilters]()` or `r.QueryInto(&filters)` (query string only; there are no untyped `r.Input`/`r.String`/`r.File` helpers), route models via `model.FromRoute[models.Post](r)`, and the signed-in user via `models.CurrentUser(r)`.
 2. Authorize via policies (`auth.Authorize(r, ...)`).
 3. Perform the action—a model operation, a focused domain function/service via `services.From(r)`, or dispatching a job/event/mail.
 4. Return the response—`inertia.Render(...)`, `web.Redirect(...)`, or `web.JSON(...)`, using `web.Fail(err)` or `web.Abort(status)` on failure.
@@ -135,7 +135,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -179,7 +179,7 @@ Then call it cleanly from a handler, job, or command:
 
 ```go
 func Store(r *web.Request) *web.Response {
-	post, err := model.FromRoute[models.Post](r, "post")
+	post, err := model.FromRoute[models.Post](r)
 	if err != nil {
 		return web.Fail(err)
 	}

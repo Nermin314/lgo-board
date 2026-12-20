@@ -86,14 +86,14 @@ func MembershipOf(ctx context.Context, boardID, userID int64) (BoardMember, erro
 
 // EditBoard allows changing the board's columns and cards.
 func EditBoard(m BoardMember) auth.Ability[User] {
-	return func(user *User) error {
+	return func(_ context.Context, user *User) error {
 		return auth.Allow(m.UserID == user.ID && (m.Role == RoleOwner || m.Role == RoleEditor))
 	}
 }
 
 // ManageBoard allows renaming and deleting the board.
 func ManageBoard(m BoardMember) auth.Ability[User] {
-	return func(user *User) error {
+	return func(_ context.Context, user *User) error {
 		return auth.Allow(m.UserID == user.ID && m.Role == RoleOwner)
 	}
 }

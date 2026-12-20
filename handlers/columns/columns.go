@@ -83,5 +83,5 @@ func find(r *web.Request) (models.Column, error) {
 		return models.Column{}, err
 	}
 
-	return model.Query[models.Column]().WhereEq("board_id", board.ID).FromRoute(r, "column")
+	return model.Query[models.Column]().WhereEq("board_id", board.ID).FromRoute(r)
 }

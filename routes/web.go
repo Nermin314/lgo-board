@@ -90,7 +90,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 // boardScope decides board-scoped feature flags from the {board} route.
 func boardScope(r *web.Request) (*models.Board, error) {
-	board, err := model.FromRoute[models.Board](r, "board")
+	board, err := model.FromRoute[models.Board](r)
 
 	return &board, err
 }

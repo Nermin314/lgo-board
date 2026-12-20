@@ -30,7 +30,7 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	column, err := model.Query[models.Column]().WhereEq("board_id", board.ID).FromRoute(r, "column")
+	column, err := model.Query[models.Column]().WhereEq("board_id", board.ID).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
